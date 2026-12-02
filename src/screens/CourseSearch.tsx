@@ -11,7 +11,8 @@ import { useEscapeToCancel } from '../components/draft';
 import { maxUnits } from '../lib/parameters';
 import { canMaintainCatalog } from '../lib/catalog';
 import { registrationClosed, registrationClosedIssue } from '../lib/schedule';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { fullName, sortName } from '../lib/names';
 import { useProgressive } from '../components/progressive';
 import { ReportsButton } from '../components/Reports';
 import { departmentChoices, departmentOfferingsReport, seatsAvailableReport, studentScheduleReport } from '../lib/reports';
@@ -21,7 +22,12 @@ const COLS = '84px 1fr 44px 130px 112px 92px'; // seats fits "3 seats left" and 
 export default function CourseSearch() {
   const { db, user, register, requestWaiver } = useStore();
   const toast = useToast();
-  const student = user?.role === 'student' ? db.students.find((s) => s.id === user.studentId) : undefined; // staff accounts may also own a student record; it applies only when acting as a student
+  const staff = user?.role === 'registrar' || user?.role === 'admin';
+  const [params, setParams] = useSearchParams();
+  const forId = staff ? params.get('student') : null; // the registrar and administrators register a chosen student, including after the deadline
+  // staff accounts may also own a student record; it applies only when acting as a student
+  const student = user?.role === 'student' ? db.students.find((s) => s.id === user.studentId) : forId ? db.students.find((s) => s.id === forId) : undefined;
+  const students = useMemo(() => [...db.students].sort((a, b) => sortName(a).localeCompare(sortName(b))), [db.students]);
   const [q, setQ] = useState('');
   const [dept, setDept] = useState('');
   const [openOnly, setOpenOnly] = useState(true);
@@ -43,7 +49,6 @@ export default function CourseSearch() {
 
   const sel = selected ? db.offerings.find((o) => o.scheduleNo === selected) : undefined;
   const selCourse = sel && courseOf(db, sel.courseId);
-  const staff = user?.role === 'registrar' || user?.role === 'admin';
   const closed = registrationClosed(db) && !staff; // after the deadline only staff can register
   const issues = sel && student ? [...(closed ? [registrationClosedIssue(db)] : []), ...registrationIssues(db, student, sel)] : [];
   const lastReg = [...db.transactions].reverse().find((t) => t.subsystem === 'REG' && t.by === user?.name);
@@ -53,7 +58,7 @@ export default function CourseSearch() {
   function confirm() {
     if (!sel || !student) return;
     const r = register(student.id, sel.scheduleNo, type);
-    if (r.ok) { toast(`Registered ${sel.courseId} · recorded under ${user!.name}`); cancel(); }
+    if (r.ok) { toast(`Registered ${staff ? `${fullName(student)} for ` : ''}${sel.courseId} · recorded under ${user!.name}`); cancel(); }
   }
   function waiver() {
     if (!sel || !student) return;
@@ -64,7 +69,7 @@ export default function CourseSearch() {
 
   const panel = sel && selCourse && student ? (
     <aside className="panel" aria-label="Confirm registration">
-      <div className="panel-head"><h2>Confirm registration</h2><button className="btn ghost sm icon" onClick={cancel} aria-label="Close"><X /></button></div>
+      <div className="panel-head"><h2>{staff ? `Register ${fullName(student)}` : 'Confirm registration'}</h2><button className="btn ghost sm icon" onClick={cancel} aria-label="Close"><X /></button></div>
       <div className="panel-body">
         <div>
           <div className="cid" style={{ fontSize: 16 }}>{selCourse.id} · {selCourse.title}</div>
@@ -83,7 +88,7 @@ export default function CourseSearch() {
           <span className="k">Schedule conflicts</span><span>{currentRegistrations(db, student.id).some((r) => { const o = db.offerings.find((x) => x.scheduleNo === r.scheduleNo); return o && conflicts(o, sel); }) ? <Chip kind="drop"><X />Conflict</Chip> : <Chip kind="ok"><Check />None</Chip>}</span>
           <span className="k">Seats</span><span>{seatsOpen(db, sel)} of {sel.capacity} open</span>
         </div>
-        {issues.some((i) => i.code === 'prereq') && (
+        {!staff && issues.some((i) => i.code === 'prereq') && (
           <div className="field">
             <label className="label" htmlFor="wnote">Note to advisor (optional)</label>
             <textarea id="wnote" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Why a waiver is appropriate" />
@@ -92,7 +97,7 @@ export default function CourseSearch() {
       </div>
       <div className="panel-foot">
         <button className="btn lg" disabled={issues.length > 0} onClick={confirm}>Register</button>
-        {issues.some((i) => i.code === 'prereq') && <button className="btn secondary lg" onClick={waiver}>Request advisor waiver</button>}
+        {!staff && issues.some((i) => i.code === 'prereq') && <button className="btn secondary lg" onClick={waiver}>Request advisor waiver</button>}
         <button className="btn ghost" onClick={cancel}>Cancel and restore</button>
         {lastReg && <Stamp bare action={`Last transaction: ${lastReg.text}`} by={lastReg.by} at={lastReg.at} />}
       </div>
@@ -104,12 +109,21 @@ export default function CourseSearch() {
       <PageHeader title="Search courses" meta={<><span>{db.term}</span><Dot /><span>{registrationClosed(db) ? `Registration closed ${formatDate(db.registrationCloses)}` : `Registration open until ${formatDate(db.registrationCloses)}`}</span></>}>
         {canMaintainCatalog(user) && <Link to="/schedule" className="btn secondary no-print">Class schedule</Link>}
         <ReportsButton reports={[
-          ...(student ? [{ id: 'schedule', label: 'My schedule', build: () => studentScheduleReport(db, student.id) }] : []),
+          ...(student ? [{ id: 'schedule', label: staff ? `${fullName(student)}'s schedule` : 'My schedule', build: () => studentScheduleReport(db, student.id) }] : []),
           { id: 'offered', label: 'Courses offered by a department', params: [{ key: 'dept', label: 'Department', options: dept ? [...departmentChoices(db).filter(([id]) => id === dept), ...departmentChoices(db).filter(([id]) => id !== dept)] : departmentChoices(db) }], build: (v) => departmentOfferingsReport(db, v.dept) },
           { id: 'seats', label: 'Courses with seats available', params: [{ key: 'dept', label: 'Department', options: departmentChoices(db, 'All departments') }], build: (v) => seatsAvailableReport(db, v.dept || null) },
         ]} />
       </PageHeader>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        {staff && (
+          <div className="field" style={{ width: 260 }}>
+            <label className="label" htmlFor="forStudent">Register for student</label>
+            <select id="forStudent" className="input" value={forId ?? ''} onChange={(e) => { cancel(); setParams(e.target.value ? { student: e.target.value } : {}, { replace: true }); }}>
+              <option value="">Choose a student…</option>
+              {students.map((s) => <option key={s.id} value={s.id}>{fullName(s)} · {s.id}</option>)}
+            </select>
+          </div>
+        )}
         <div className="field grow" style={{ minWidth: 200 }}>
           <label className="label" htmlFor="q">Course ID or title</label>
           <div className="input-wrap"><Search /><input id="q" className="input" placeholder="e.g. CS 3* or Operating" value={q} onChange={(e) => setQ(e.target.value)} /></div>
@@ -128,6 +142,7 @@ export default function CourseSearch() {
         <label className="check" style={{ height: 36 }}><input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} />Seats available only</label>
       </div>
 
+      {staff && !student && <Banner kind="info">Choose a student above to register them for a course. The registrar and administrators can register students after the deadline.</Banner>}
       <div className="card">
         <div className="card-head"><h2>{results.length} {results.length === 1 ? 'course matches' : 'courses match'}</h2><span className="sub">Use * as a wildcard · upper-division courses are limited to declared majors and minors · graduate courses to graduate students</span></div>
         <div className="rows">

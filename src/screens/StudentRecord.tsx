@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useStore } from '../data/store';
 import type { CompletedCourse, Db, NoteCategory, Student, TransferCourse } from '../data/types';
 import { Shell, PageHeader, Dot, useToast } from '../components/Shell';
@@ -142,6 +142,12 @@ export default function StudentRecord() {
               {student.transfer.map((c) => <div key={historyKey('transfer', c)} className="row" style={{ gridTemplateColumns: `84px 1fr 1fr 100px 48px 56px${isStudent ? '' : ' 72px'}` }}><span className="cid">{c.courseId}</span><div><div className="title">{c.title}</div><div className="detail">{c.equivalentCourseId ? `Equivalent to ${c.equivalentCourseId}` : 'No equivalent course'}</div></div><div><div>{c.university}</div><div className="detail">{c.location}</div></div><span className="sub">{c.term}</span><span className="num">{c.units}<span className="show-small"> units</span></span><span style={{ textAlign: 'right', fontWeight: 600 }}>{c.grade}</span>{!isStudent && <span style={{ textAlign: 'right' }}><button className="btn ghost sm no-print" onClick={() => openHistory('transfer', c, historyKey('transfer', c))}>Correct</button></span>}</div>)}
             </>}
             {tab === 'current' && <>
+              {canDrop && user?.access.includes('REG') && (
+                <div className="cluster no-print" style={{ padding: '10px 20px', borderBottom: '1px solid var(--row-border)' }}>
+                  <span className="sub grow">Courses registered for {db.term}</span>
+                  <Link className="btn secondary sm" to={`/search?student=${encodeURIComponent(student.id)}`}>Register for a course</Link>
+                </div>
+              )}
               <div className="row head" style={{ gridTemplateColumns: `84px 1fr 150px 48px${canDrop ? ' 64px' : ''}` }}><span>Course</span><span>Title · instructor</span><span>Days / time</span><span style={{ textAlign: 'right' }}>Units</span>{canDrop && <span />}</div>
               {regs.length === 0 && <Empty>Not registered this term.</Empty>}
               {regs.map((r) => { const o = offeringOf(db, r.scheduleNo)!; const c = courseOf(db, o.courseId)!; const f = db.faculty.find((x) => x.id === o.instructorId); return <div key={r.scheduleNo} className="row" style={{ gridTemplateColumns: `84px 1fr 150px 48px${canDrop ? ' 64px' : ''}` }}><span className="cid">{c.id}</span><div><div className="title">{c.title}</div><div className="detail">{f ? shortName(f.name) : '—'} · {r.type === 'letter' ? 'Letter grade' : r.type === 'crnc' ? 'CR / NC' : 'Audit'}</div></div><span className="sub">{o.days} {formatTimeRange(o.start, o.end)}</span><span className="num">{c.units}<span className="show-small"> units</span></span>{canDrop && <span style={{ textAlign: 'right' }}><button className="btn ghost sm no-print" onClick={() => staffDrop(r.scheduleNo, c.id)}>Drop</button></span>}</div>; })}
