@@ -13,7 +13,7 @@ export default function Login() {
   if (session.email) return <Loading text="Setting up your account…" />;
 
   return (
-    <AuthFrame below={<><br />New here? Create an account with your SDSU email.</>}>
+    <AuthFrame below={<>New here? Create an account with your SDSU email.</>}>
       <SignIn routing="path" path="/login" signUpUrl="/sign-up" fallbackRedirectUrl={loc.state?.from ?? '/'} appearance={clerkAppearance} />
     </AuthFrame>
   );

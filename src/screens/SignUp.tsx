@@ -11,7 +11,7 @@ export default function SignUpScreen() {
   if (session.email) return <Loading text="Setting up your account…" />;
 
   return (
-    <AuthFrame below={<><br />Use your @sdsu.edu email address.</>}>
+    <AuthFrame>
       <SignUp routing="path" path="/sign-up" signInUrl="/login" fallbackRedirectUrl="/" appearance={clerkAppearance} />
     </AuthFrame>
   );

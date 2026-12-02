@@ -212,7 +212,20 @@ textarea.input { height: auto; min-height: 72px; padding: 10px 12px; resize: ver
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
 
 /* Login */
-.login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.login { min-height: 100vh; display: grid; grid-template-columns: minmax(360px, 5fr) 7fr; }
+.login-brand { background: #142B45; color: #C9D6E4; padding: 48px 56px; display: flex; flex-direction: column; gap: 40px; }
+.login-wordmark { color: #FFFFFF; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.login-wordmark small { display: block; font-size: 11px; font-weight: 500; color: #8FA6BF; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 6px; }
+.login-pitch { margin: auto 0; }
+.login-pitch h2 { color: #FFFFFF; font-size: 28px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; max-width: 420px; }
+.login-pitch ul { list-style: none; padding: 0; margin: 24px 0 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+.login-pitch li { padding-left: 18px; position: relative; }
+.login-pitch li::before { content: ''; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: #7DB3E8; }
+.login-foot { font-size: 12px; color: #8FA6BF; }
+.login-main { display: flex; align-items: center; justify-content: center; padding: 32px 24px; }
+.login-panel { width: 420px; max-width: 100%; gap: 20px; }
+.login-head { text-align: center; }
+.login-mobile-mark { display: none; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
 .login .card { padding: 28px; gap: 18px; }
 
 /* Value list picker (F4 / Alt+↓) and the administrator settings tabs */
@@ -363,8 +376,6 @@ body.report-open { overflow: hidden; }
   .window-bar { cursor: default; }
     .foot { flex-direction: column; gap: 4px; }
   .toast { left: 16px; right: 16px; transform: none; bottom: 16px; }
-  .login { padding: 16px; }
-  .login > .stack { width: 100% !important; max-width: 420px; }
 }
 
 /* Field-level help (GEN-11): follows the cursor; F1 opens the screen's help at that field */
@@ -394,3 +405,10 @@ body.report-open { overflow: hidden; }
 /* Subsystem label above each page title */
 .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--primary); margin-bottom: 6px; }
 .card-head h2 { font-size: 15px; }
+
+@media (max-width: 900px) {
+  .login { grid-template-columns: 1fr; }
+  .login-brand { display: none; }
+  .login-mobile-mark { display: block; }
+  .login-main { padding: 24px 16px; }
+}

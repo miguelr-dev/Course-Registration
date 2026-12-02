@@ -3,46 +3,57 @@ import { useStore } from '../data/store';
 import { ALLOWED_DOMAINS } from '../lib/auth';
 import { Banner } from './ui';
 
-/** Clerk components styled to the Clean SaaS tokens in global.css. */
+/** Clerk components styled to the tokens in global.css. */
 export const clerkAppearance = {
   variables: {
     colorPrimary: '#1F4E79',
-    colorText: '#0F172A',
-    colorTextSecondary: '#64748B',
+    colorText: '#1A2433',
+    colorTextSecondary: '#5F6B7A',
     colorBackground: '#FFFFFF',
     colorInputBackground: '#FFFFFF',
-    colorInputText: '#0F172A',
+    colorInputText: '#1A2433',
     colorDanger: '#DC2626',
     colorSuccess: '#065F46',
     colorWarning: '#92400E',
     fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
     fontSize: '14px',
-    borderRadius: '8px',
+    borderRadius: '6px',
   },
   elements: {
     rootBox: { width: '100%' },
-    cardBox: { width: '100%', boxShadow: 'none', border: '1px solid #E2E8F0', borderRadius: '8px' },
+    cardBox: { width: '100%', boxShadow: '0 1px 3px rgba(20, 43, 69, 0.08)', border: '1px solid #DDE1E7', borderRadius: '6px' },
     card: { boxShadow: 'none', padding: '28px' },
-    formButtonPrimary: { height: '40px', fontSize: '13px', fontWeight: 600, textTransform: 'none', boxShadow: 'none' },
-    formFieldInput: { height: '36px', borderColor: '#E2E8F0' },
-    footer: { background: '#F8FAFC' },
+    formButtonPrimary: { height: '40px', fontSize: '13px', fontWeight: 600, textTransform: 'none', boxShadow: 'none', backgroundImage: 'none', backgroundColor: '#1F4E79', '&:hover': { backgroundColor: '#173B5C' } },
+    formFieldInput: { height: '38px', borderColor: '#DDE1E7' },
+    footer: { background: '#F5F6F8' },
   },
 } as const;
 
 export function AuthFrame({ children, below }: { children: ReactNode; below?: ReactNode }) {
   return (
     <div className="login">
-      <div className="stack" style={{ width: 420, gap: 24 }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em' }}>SignMeUp</div>
-          <div className="help" style={{ fontSize: 13, marginTop: 4 }}>University course registration</div>
+      <aside className="login-brand" aria-hidden="true">
+        <div className="login-wordmark">SignMeUp<small>Course registration</small></div>
+        <div className="login-pitch">
+          <h2>Registration, records and grades in one place.</h2>
+          <ul>
+            <li>Search classes and register one course at a time</li>
+            <li>See your record, GPA and approved major outline</li>
+            <li>Advisors, faculty and the registrar work from the same data</li>
+          </ul>
         </div>
-        {children}
-        <div className="help" style={{ textAlign: 'center', lineHeight: 1.6 }}>
-          Use your <strong>@{ALLOWED_DOMAINS[0]}</strong> email address.
-          {below}
+        <div className="login-foot">CS 532 · Course registration prototype</div>
+      </aside>
+      <main className="login-main">
+        <div className="stack login-panel">
+          <div className="login-head">
+            <div className="login-mobile-mark">SignMeUp</div>
+            <div className="help">Sign in with your <strong>@{ALLOWED_DOMAINS[0]}</strong> email address.</div>
+          </div>
+          {children}
+          {below && <div className="help" style={{ textAlign: 'center', lineHeight: 1.6 }}>{below}</div>}
         </div>
-      </div>
+      </main>
     </div>
   );
 }
