@@ -372,3 +372,25 @@ body.report-open { overflow: hidden; }
 .field-help .btn { flex: none; }
 .field-help-current { padding: 10px 12px; border-radius: 8px; background: var(--primary-bg); }
 .drawer-body dt.current, .drawer-body dd.current { color: var(--text); font-weight: 600; }
+
+/* Dark navy sidebar */
+.nav { background: #142B45; border-right: 0; color: #C9D6E4; }
+.nav .wordmark { color: #FFFFFF; }
+.nav .wordmark small { color: #8FA6BF; }
+.nav-item { color: #B9C8D8; }
+.nav-item:hover { background: rgba(255, 255, 255, 0.07); color: #FFFFFF; }
+.nav-item.active { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; box-shadow: inset 3px 0 0 #7DB3E8; }
+.nav-code { opacity: 0.75; }
+.nav-user { border-top-color: rgba(255, 255, 255, 0.12); color: #8FA6BF; }
+.nav-user .name { color: #FFFFFF; }
+.nav-user .btn.ghost { color: #B9C8D8; }
+.nav-user .btn.ghost:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.nav > .btn.secondary, .nav .role-switch > .btn.secondary { background: transparent; border-color: rgba(255, 255, 255, 0.28); color: #FFFFFF; }
+.nav > .btn.secondary:hover, .nav .role-switch > .btn.secondary:hover { background: rgba(255, 255, 255, 0.08); }
+.nav .role-switch > .btn:not(.secondary) { background: #FFFFFF; border-color: #FFFFFF; color: var(--primary); }
+.nav .role-switch > .btn:not(.secondary):hover { background: #E6EEF6; }
+@media (max-width: 900px) { .nav { border-bottom: 0; } }
+
+/* Subsystem label above each page title */
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--primary); margin-bottom: 6px; }
+.card-head h2 { font-size: 15px; }

@@ -85,7 +85,7 @@ export function Shell({ children, panel, helpKey, screen }: { children: ReactNod
           </div>
         </nav>
         <div className={`main${panel ? ' narrow' : ''}`}>
-          <HeaderActionsContext.Provider value={{ openHelp: () => setHelp(true) }}>
+          <HeaderActionsContext.Provider value={{ openHelp: () => setHelp(true), eyebrow: subsystemName(screen) }}>
             {syncError && (
               <div className="no-print" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
                 <div className="grow"><Banner kind={mode === 'local' ? 'warn' : 'error'}>{syncError}</Banner></div>
@@ -126,13 +126,20 @@ export function Shell({ children, panel, helpKey, screen }: { children: ReactNod
   );
 }
 
-const HeaderActionsContext = createContext<{ openHelp(): void }>({ openHelp: () => {} });
+/** The subsystem a screen belongs to, shown above its title: "REG · Course search" → "Registration". */
+function subsystemName(screen: string): string {
+  const code = screen.split(' · ')[0];
+  return MODULES.find((m) => m.code === code)?.label ?? code;
+}
+
+const HeaderActionsContext = createContext<{ openHelp(): void; eyebrow: string }>({ openHelp: () => {}, eyebrow: '' });
 
 export function PageHeader({ title, meta, children }: { title: ReactNode; meta?: ReactNode; children?: ReactNode }) {
-  const { openHelp } = useContext(HeaderActionsContext);
+  const { openHelp, eyebrow } = useContext(HeaderActionsContext);
   return (
     <div className="header">
       <div className="grow">
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
         <h1>{title}</h1>
         {meta && <div className="meta">{meta}</div>}
       </div>
