@@ -117,7 +117,7 @@ export default function StudentRecord() {
         <Tile big={student.standing.split(' · ')[0]} label={student.standing.split(' · ')[1] ?? ' '} />
       </div>
 
-      <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '7fr 5fr', gap: 24, alignItems: 'start' }}>
+      <div className="grid-2 stack-early" style={{ display: 'grid', gridTemplateColumns: '7fr 5fr', gap: 24, alignItems: 'start' }}>
         <div className="card">
           <div className="tabs no-print">
             <button className={`tab${tab === 'here' ? ' active' : ''}`} onClick={() => setTab('here')}>Completed here ({student.completed.length})</button>
