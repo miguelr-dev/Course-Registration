@@ -43,7 +43,7 @@ export function RoleSwitcher() {
       {open && <>
         <div className="role-scrim" onClick={() => setOpen(false)} />
         <div className="role-menu" role="menu" aria-label="View as role">
-          <div className="role-menu-head">See SignMeUp as each user type. Your saves are still recorded under {realUser!.name}.</div>
+          <div className="role-menu-head">See SignMeUp as another type of user. Changes are still saved under your name.</div>
           {ROLE_ORDER.map((r) => (
             <div key={r} className={`role-item${active === r ? ' active' : ''}`}>
               <button role="menuitemradio" aria-checked={active === r} onClick={() => choose(r)}>
@@ -85,7 +85,7 @@ export function ViewingBanner() {
   if (!viewAs || !realUser) return null;
   return (
     <div className="viewing-bar no-print" role="status">
-      <span className="grow"><strong>Viewing as {describeView(db, viewAs)}.</strong> Menus and screens match that role; anything you save is recorded under {realUser.name}.</span>
+      <span className="grow"><strong>Viewing as {describeView(db, viewAs)}.</strong> Changes are saved under your name.</span>
       <button className="btn secondary sm" onClick={() => { setViewAs(null); nav('/'); }}>Return to my account</button>
     </div>
   );

@@ -29,7 +29,7 @@ export default function ClassSchedule() {
 
   const panel = editing ? (
     <SectionPanel key={editing.originalNo ?? 'new'} db={db} initial={editing.offering} originalNo={editing.originalNo} onClose={() => setEditing(null)}
-      onSave={(o) => { const r = saveOffering(o, editing.originalNo); if (r.ok) { toast(`${editing.originalNo ? 'Section updated' : 'Section added'} · recorded under ${user!.name}`); setEditing(null); } return r; }}
+      onSave={(o) => { const r = saveOffering(o, editing.originalNo); if (r.ok) { toast(`${editing.originalNo ? 'Section updated' : 'Section added'}`); setEditing(null); } return r; }}
       onRemove={editing.originalNo ? () => { const r = removeOffering(editing.originalNo!); if (r.ok) { toast(`Section ${editing.originalNo} cancelled`); setEditing(null); } return r; } : undefined} />
   ) : undefined;
 
@@ -40,7 +40,7 @@ export default function ClassSchedule() {
         {canEdit && <button className="btn no-print" onClick={() => setEditing({ offering: { ...blank, courseId: '' }, originalNo: null })}><Plus />Add section</button>}
       </PageHeader>
 
-      <TermCard db={db} canEdit={canEdit} onSave={(t) => { const r = saveTerm(t); if (r.ok) toast(`Term calendar saved · recorded under ${user!.name}`); return r; }} />
+      <TermCard db={db} canEdit={canEdit} onSave={(t) => { const r = saveTerm(t); if (r.ok) toast(`Term calendar saved`); return r; }} />
 
       <div className="no-print" style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <div className="field" style={{ width: 260 }}><label className="label" htmlFor="sched-dept">Department</label>

@@ -29,7 +29,7 @@ export function RequestPanel({ student, initial, dropAfterDeadline = false, onCl
   function send() {
     const r = sendRequest(student.id, req);
     if (!r.ok) return setErr(r);
-    toast(`Request sent to ${recipients.find((x) => x.id === req.to)?.name ?? 'staff'} · added to your student record`);
+    toast(`Request sent to ${recipients.find((x) => x.id === req.to)?.name ?? 'staff'}`);
     onClose();
   }
 

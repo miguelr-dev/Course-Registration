@@ -24,7 +24,7 @@ export default function Majors() {
 
   const panel = editing ? (
     <MajorPanel key={editing.originalId ?? 'new'} db={db} initial={editing.major} originalId={editing.originalId} onClose={() => setEditing(null)}
-      onSave={(m) => { const r = saveMajor(m, editing.originalId); if (r.ok) { toast(`${editing.originalId ? 'Major updated' : 'Major added'} · recorded under ${user!.name}`); setEditing(null); } return r; }} />
+      onSave={(m) => { const r = saveMajor(m, editing.originalId); if (r.ok) { toast(`${editing.originalId ? 'Major updated' : 'Major added'}`); setEditing(null); } return r; }} />
   ) : undefined;
 
   return (

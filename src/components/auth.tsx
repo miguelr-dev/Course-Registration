@@ -6,7 +6,7 @@ import { Banner } from './ui';
 /** Clerk components styled to the Clean SaaS tokens in global.css. */
 export const clerkAppearance = {
   variables: {
-    colorPrimary: '#4F46E5',
+    colorPrimary: '#1F4E79',
     colorText: '#0F172A',
     colorTextSecondary: '#64748B',
     colorBackground: '#FFFFFF',
@@ -39,7 +39,7 @@ export function AuthFrame({ children, below }: { children: ReactNode; below?: Re
         </div>
         {children}
         <div className="help" style={{ textAlign: 'center', lineHeight: 1.6 }}>
-          Use your <strong>@{ALLOWED_DOMAINS[0]}</strong> email address. Every transaction is recorded with your name, date and time.
+          Use your <strong>@{ALLOWED_DOMAINS[0]}</strong> email address.
           {below}
         </div>
       </div>

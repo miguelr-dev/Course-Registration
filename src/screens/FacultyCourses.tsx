@@ -39,13 +39,13 @@ export default function FacultyCourses() {
     <Shell helpKey="fci" screen="FCI · Faculty & course information" panel={editingFaculty ? (
       <FacultyPanel key={editingFaculty.originalId ?? 'new-faculty'} db={db} initial={editingFaculty.entry} originalId={editingFaculty.originalId} onClose={() => setEditingFaculty(null)} onSave={(entry) => {
         const r = saveFaculty(entry, editingFaculty.originalId);
-        if (r.ok) { const id = entry.faculty.id.trim().toUpperCase().replace(/^F-?(\d)/, 'F-$1'); setEditingFaculty(null); setMode('facultyId'); setQ(''); setSel(id); toast(`${editingFaculty.originalId ? 'Faculty updated' : 'Faculty added'} · recorded under ${user!.name}`); }
+        if (r.ok) { const id = entry.faculty.id.trim().toUpperCase().replace(/^F-?(\d)/, 'F-$1'); setEditingFaculty(null); setMode('facultyId'); setQ(''); setSel(id); toast(`${editingFaculty.originalId ? 'Faculty updated' : 'Faculty added'}`); }
         return r;
       }} />
     ) : editing ? (
       <CoursePanel key={editing.originalId ?? 'new'} db={db} initial={editing.course} originalId={editing.originalId} onClose={() => setEditing(null)} onSave={(c) => {
         const r = saveCourse(c, editing.originalId);
-        if (r.ok) { setEditing(null); setMode('courseId'); setQ(''); setSel(c.id.trim().toUpperCase().replace(/\s+/g, ' ')); toast(`${editing.originalId ? 'Course updated' : 'Course added'} · recorded under ${user!.name}`); }
+        if (r.ok) { setEditing(null); setMode('courseId'); setQ(''); setSel(c.id.trim().toUpperCase().replace(/\s+/g, ' ')); toast(`${editing.originalId ? 'Course updated' : 'Course added'}`); }
         return r;
       }} />
     ) : undefined}>

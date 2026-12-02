@@ -66,7 +66,7 @@ export default function GradeEntry() {
   }
   function saveGrades() {
     for (const [studentId, grade] of Object.entries(pending)) setGrade(offering!.scheduleNo, studentId, grade);
-    toast(`${pendingCount} ${pendingCount === 1 ? 'grade' : 'grades'} saved · recorded under ${user!.name}`);
+    toast(`${pendingCount} ${pendingCount === 1 ? 'grade' : 'grades'} saved`);
     setPending({});
   }
   function switchCourse(scheduleNo: string) {
@@ -163,7 +163,7 @@ export default function GradeEntry() {
               {notes.length === 0 && <span className="sub">No general notes yet.</span>}
               {notes.map((n) => <div key={n.at} style={{ fontSize: 13, lineHeight: 1.5 }}>{n.text}<div className="sub" style={{ marginTop: 4 }}>{n.by} · {formatDateTime(n.at)}</div></div>)}
               <textarea className="input no-print" style={{ minHeight: 56 }} placeholder="Add a general note" value={general} onChange={(e) => setGeneral(e.target.value)} />
-              <div className="no-print cluster"><button className="btn secondary sm" disabled={!general.trim()} onClick={() => { addGradeNote(offering.scheduleNo, general.trim()); setGeneral(''); toast('General note appended'); }}>Append note</button>{general && <button className="btn ghost sm" onClick={() => setGeneral('')}>Cancel</button>}</div>
+              <div className="no-print cluster"><button className="btn secondary sm" disabled={!general.trim()} onClick={() => { addGradeNote(offering.scheduleNo, general.trim()); setGeneral(''); toast('Note added'); }}>Append note</button>{general && <button className="btn ghost sm" onClick={() => setGeneral('')}>Cancel</button>}</div>
             </div>
           </div>
         </div>

@@ -23,7 +23,7 @@ const ROLES: { value: Role; label: string }[] = [
 type Fail = { reason: string; requirement: string };
 
 export default function AuthorizedUsers() {
-  const { db, user, addUser, updateUser, setPassword, resetDemo, mode: storeMode } = useStore();
+  const { db, addUser, updateUser, setPassword, resetDemo, mode: storeMode } = useStore();
   const toast = useToast();
   const [q, setQ] = useState('');
   const [area, setArea] = useState('');
@@ -41,7 +41,7 @@ export default function AuthorizedUsers() {
 
   const panel = mode?.kind === 'edit' && target
     ? <UserPanel key={target.id} target={target} shared={shared} onClose={() => setMode(null)} last={lastChange}
-        onSave={(c) => { const r = updateUser(target.id, c); if (r.ok) { toast(`Saved ${c.name} · recorded under ${user!.name}`); setMode(null); } return r; }}
+        onSave={(c) => { const r = updateUser(target.id, c); if (r.ok) { toast(`Saved ${c.name}`); setMode(null); } return r; }}
         onPassword={async (pw) => { const r = await setPassword(target.id, pw); if (r.ok) toast(`Password ${r.created ? 'initialized' : 'reset'} for ${target.name}`); return r; }} />
     : mode?.kind === 'add'
       ? <AddPanel shared={shared} onClose={() => setMode(null)} onAdd={async (u, pw) => {

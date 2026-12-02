@@ -1,15 +1,15 @@
 :root {
-  --bg: #F8FAFC;
+  --bg: #F5F6F8;
   --surface: #FFFFFF;
-  --text: #0F172A;
-  --muted: #64748B;
-  --muted-strong: #475569;
-  --border: #E2E8F0;
-  --row-border: #F1F5F9;
-  --primary: #4F46E5;
-  --primary-hover: #4338CA;
-  --primary-bg: #EEF2FF;
-  --primary-text: #3730A3;
+  --text: #1A2433;
+  --muted: #5F6B7A;
+  --muted-strong: #424E5E;
+  --border: #DDE1E7;
+  --row-border: #EEF0F3;
+  --primary: #1F4E79;
+  --primary-hover: #173B5C;
+  --primary-bg: #EAF0F6;
+  --primary-text: #173B5C;
   --success: #065F46;
   --success-bg: #ECFDF5;
   --warning: #92400E;
@@ -19,7 +19,7 @@
   --danger-bg: #FEE2E2;
   --danger-border: #FCA5A5;
   --error: #DC2626;
-  --radius: 8px;
+  --radius: 6px;
 }
 
 * { box-sizing: border-box; }
@@ -153,7 +153,7 @@ textarea.input { height: auto; min-height: 72px; padding: 10px 12px; resize: ver
 .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius); font-size: 13px; line-height: 1.45; }
 .banner svg { flex-shrink: 0; margin-top: 1px; }
 .banner.error { background: var(--danger-bg); border: 1px solid var(--danger-border); color: #991B1B; }
-.banner.info { background: var(--primary-bg); border: 1px solid #C7D2FE; color: var(--primary-text); }
+.banner.info { background: var(--primary-bg); border: 1px solid #C3D3E4; color: var(--primary-text); }
 .banner.warn { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning); }
 .banner.success { background: var(--success-bg); border: 1px solid #A7F3D0; color: var(--success); }
 .banner strong { font-weight: 600; }

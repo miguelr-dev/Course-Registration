@@ -35,7 +35,7 @@ export default function Dashboard() {
 
   function onRegister(scheduleNo: string, courseId: string) {
     const r = register(student!.id, scheduleNo, 'letter');
-    if (r.ok) toast(`Registered ${courseId} · recorded under ${user!.name}`);
+    if (r.ok) toast(`Registered ${courseId}`);
     else toast(`${r.issues[0].reason} ${r.issues[0].requirement}`);
   }
 
@@ -43,7 +43,7 @@ export default function Dashboard() {
   function onDrop(scheduleNo: string, courseId: string) {
     const advisor = db.majors.find((m) => m.id === student!.majorId)?.advisors[0];
     if (closed) return setRequest({ initial: { kind: 'drop', courseId, ...(advisor ? { to: advisor } : {}) }, dropAfterDeadline: true });
-    if (!confirm(`Drop ${courseId}? This is recorded under your name.`)) return;
+    if (!confirm(`Drop ${courseId}?`)) return;
     const r = drop(student!.id, scheduleNo);
     toast(r.ok ? `Dropped ${courseId}` : `${r.issues[0].reason} ${r.issues[0].requirement}`);
   }
@@ -98,7 +98,7 @@ export default function Dashboard() {
         </div>
 
         <div className="card">
-          <div className="card-head"><h2>Eligible major courses</h2><span className="sub">On your approved outline · prerequisites met · seats open</span></div>
+          <div className="card-head"><h2>Eligible major courses</h2><span className="sub">Courses from your outline you can register for now</span></div>
           <div className="rows">
             {eligible.length === 0 && !outline && <Empty>No approved outline yet. Once your advisor approves your major outline, the courses you can take next appear here. Meanwhile you can <Link to="/search">search all courses</Link>.</Empty>}
             {eligible.length === 0 && outline && <Empty>Nothing to add right now. Every approved course is either completed, in progress, or waiting on a prerequisite.</Empty>}

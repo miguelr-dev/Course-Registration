@@ -61,7 +61,7 @@ export default function CourseSearch() {
   function confirm() {
     if (!sel || !student) return;
     const r = register(student.id, sel.scheduleNo, type, canOverride ? overrideReason : undefined);
-    if (r.ok) { toast(`Registered ${staff ? `${fullName(student)} for ` : ''}${sel.courseId} · recorded under ${user!.name}`); cancel(); }
+    if (r.ok) { toast(`Registered ${staff ? `${fullName(student)} for ` : ''}${sel.courseId}`); cancel(); }
   }
   function waiver() {
     if (!sel || !student) return;
@@ -86,7 +86,7 @@ export default function CourseSearch() {
             <span className="help">Registrar and administrators only. Approves a missing prerequisite or the declared-major restriction. The reason is recorded in the transaction log and the student's notes; seats, schedule conflicts and the unit limit still apply.</span>
           </div>
         )}
-        {issues.length === 0 && <Banner kind="success">All checks pass. Registering adds this course under your name with today's date and time.</Banner>}
+        {issues.length === 0 && <Banner kind="success">Ready to register.</Banner>}
         <div className="field">
           <label className="label" htmlFor="rtype">Registration type <span className="req">*</span></label>
           <select id="rtype" className="input" value={type} onChange={(e) => setType(e.target.value as RegistrationType)}>
@@ -154,7 +154,7 @@ export default function CourseSearch() {
 
       {staff && !student && <Banner kind="info">Choose a student above to register them for a course. The registrar and administrators can register students after the deadline.</Banner>}
       <div className="card">
-        <div className="card-head"><h2>{results.length} {results.length === 1 ? 'course matches' : 'courses match'}</h2><span className="sub">Use * as a wildcard · upper-division courses are limited to declared majors and minors · graduate courses to graduate students</span></div>
+        <div className="card-head"><h2>{results.length} {results.length === 1 ? 'course matches' : 'courses match'}</h2><span className="sub">Use * as a wildcard, e.g. CS 3*</span></div>
         <div className="rows">
           <div className="row head" style={{ gridTemplateColumns: COLS }}><span>Course · sched #</span><span>Title · instructor</span><span style={{ textAlign: 'right' }}>Units</span><span>Days / time · location</span><span>Seats</span><span>Prereqs</span></div>
           {results.length === 0 && <Empty>No offerings match. Clear a filter or widen the wildcard.</Empty>}

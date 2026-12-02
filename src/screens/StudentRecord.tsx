@@ -57,13 +57,13 @@ export default function StudentRecord() {
   const panel = editing
     ? <EditPanel key={student.id} db={db} student={student} only={editable} onClose={() => setEditing(false)} onSave={(info) => {
         const r = updateStudent(student.id, info);
-        if (r.ok) { setEditing(false); toast(`Student information saved · recorded under ${user!.name}`); }
+        if (r.ok) { setEditing(false); toast(`Student information saved`); }
         return r;
       }} />
     : history
       ? <HistoryPanel key={`${student.id}-${history.kind}-${history.originalKey ?? 'new'}`} db={db} kind={history.kind} initial={history.entry} isNew={history.originalKey === null} onClose={() => setHistory(null)} onSave={(entry) => {
           const r = saveCourseHistory(student.id, history.kind, entry, history.originalKey);
-          if (r.ok) { setTab(history.kind); toast(`${history.originalKey ? 'Course corrected' : 'Course added'} · recorded under ${user!.name}`); setHistory(null); }
+          if (r.ok) { setTab(history.kind); toast(`${history.originalKey ? 'Course corrected' : 'Course added'}`); setHistory(null); }
           return r;
         }} />
       : requesting && isStudent
@@ -71,9 +71,9 @@ export default function StudentRecord() {
         : undefined;
   const canDrop = user?.role === 'registrar' || user?.role === 'admin'; // carries out approved drop requests, including after the deadline
   function staffDrop(scheduleNo: string, courseId: string) {
-    if (!confirm(`Drop ${courseId} for ${fullName(student!)}? This is recorded under your name.`)) return;
+    if (!confirm(`Drop ${courseId} for ${fullName(student!)}?`)) return;
     const r = drop(student!.id, scheduleNo);
-    toast(r.ok ? `Dropped ${courseId} · recorded under ${user!.name}` : `${r.issues[0].reason} ${r.issues[0].requirement}`);
+    toast(r.ok ? `Dropped ${courseId}` : `${r.issues[0].reason} ${r.issues[0].requirement}`);
   }
   const blankHere: CompletedCourse = { courseId: '', title: '', term: '', units: 0, grade: '' };
   const blankTransfer: TransferCourse = { ...blankHere, university: '', location: '', equivalentCourseId: '' };
@@ -84,7 +84,7 @@ export default function StudentRecord() {
     if (!text.trim()) return setNoteErr('Note text is required. Enter at least one sentence describing the issue, commendation or need.');
     appendNote(student!.id, cat, text.trim());
     setText(''); setNoteErr(null);
-    toast(`Note appended under employee ${user!.id}`);
+    toast('Note added');
   }
 
   return (
@@ -158,7 +158,7 @@ export default function StudentRecord() {
         </div>
 
         <div className="card">
-          <div className="card-head"><h2>Notes</h2><span className="sub">Append-only · oldest first · cannot be deleted</span></div>
+          <div className="card-head"><h2>Notes</h2><span className="sub">Oldest first. Notes can’t be edited or deleted.</span></div>
           <div className="rows">
             {student.notes.length === 0 && <Empty>No notes on file.</Empty>}
             {[...student.notes].sort((a, b) => a.at.localeCompare(b.at)).map((n, i) => (

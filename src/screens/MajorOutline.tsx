@@ -57,7 +57,7 @@ export default function MajorOutline() {
   function saveStatus() {
     if (!editing) return;
     setOutlineStatus(student!.id, editing.courseId, editing.status, editing.note.trim() || undefined);
-    toast(`${editing.courseId} set to ${editing.status} · recorded under ${user!.name}`);
+    toast(`${editing.courseId} set to ${editing.status}`);
     setEditing(null);
   }
 
