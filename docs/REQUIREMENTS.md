@@ -7,7 +7,13 @@ A team from CS 532 is tasked to develop an integrated set of functions to suppor
 the university course registration process. The system is being developed for a
 small university with **2,000 students**. The application is referred to as
 **SignMeUp**. The team must provide an initial integrated, functional prototype
-by the end of the semester, providing the following capabilities:
+*in Access*¹ by the end of the semester, providing the following capabilities:
+
+> ¹ The original document names Microsoft Access. SignMeUp is instead a web
+> application on a relational (Postgres) database, because the same document
+> requires multiple users in a web environment and a shared database reachable
+> over a network (see *Operational Environment*), which an Access prototype would
+> have had to be migrated to.
 
 1. Electronic Student Record
 2. Course Registration
@@ -122,6 +128,9 @@ by the end of the semester, providing the following capabilities:
   course information, filtered to current-university courses or all courses,
   and indicating the student's overall current GPA.
 - Should comply with any known electronic student record standards.
+  *(Prototype: the record keeps the common core fields — ID, name, contact,
+  date of birth, program, course history with grades and GPA. Exchange formats
+  such as PESC are out of scope for the prototype.)*
 
 ## 4. Course Registration (REG)
 

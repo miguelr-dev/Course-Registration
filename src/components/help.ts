@@ -45,3 +45,26 @@ export const HELP: Record<string, HelpTopic> = {
     fields: [['Role', 'Mandatory. Student accounts are numbered by student ID and open that student’s record.'], ['Employee number / Student ID', 'Mandatory. 5 to 8 digits for employees; exactly 8 for students.'], ['Email', 'Mandatory. An @sdsu.edu address not already assigned.'], ['Job title', 'Mandatory.'], ['Access areas', 'Mandatory. At least one subsystem.'], ['New password', 'Optional when adding; used to initialize or reset a password. At least 10 characters with letters and digits. Generate creates one to give to the user.'], ['Report scope', 'Optional. Whole system, or only users with access to one subsystem.']],
   },
 };
+
+const norm = (s: string) => s.toLowerCase().replace(/[*:…]/g, '').replace(/\s+/g, ' ').trim();
+
+/**
+ * Field-level help (GEN-11): the help entry for the field whose label is `label`, matched against the
+ * screen's topic. Entries may cover several fields ("Starts / Ends", "First, middle and last name").
+ * The text always says whether the field is mandatory, taken from the entry or, failing that, from the
+ * form's own required marker.
+ */
+export function fieldHelpFor(topic: HelpTopic, label: string, mandatory: boolean): { name: string; text: string; entry?: string } {
+  const l = norm(label);
+  let best: { score: number; name: string; text: string } | null = null;
+  for (const [name, text] of topic.fields) {
+    const n = norm(name);
+    const parts = n.split(/\s*(?:\/|,|·|\band\b)\s*/).filter(Boolean);
+    const words = l.split(' ');
+    const score = n === l ? 4 : parts.includes(l) ? 3 : n.includes(l) || l.includes(n) ? 2 : words.every((w) => n.includes(w)) ? 1 : 0;
+    if (score > (best?.score ?? 0)) best = { score, name, text };
+  }
+  const status = mandatory ? 'Mandatory.' : 'Optional.';
+  if (!best) return { name: label, text: status };
+  return { name: label, entry: best.name, text: /\b(mandatory|optional)\b/i.test(best.text) ? best.text : `${status} ${best.text}` };
+}

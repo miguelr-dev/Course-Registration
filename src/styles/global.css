@@ -368,3 +368,9 @@ body.report-open { overflow: hidden; }
   .login { padding: 16px; }
   .login > .stack { width: 100% !important; max-width: 420px; }
 }
+
+/* Field-level help (GEN-11): follows the cursor; F1 opens the screen's help at that field */
+.field-help { position: sticky; bottom: 16px; align-self: center; z-index: 25; display: flex; align-items: center; gap: 12px; width: min(720px, 100%); padding: 10px 12px 10px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12); font-size: 13px; line-height: 1.45; }
+.field-help .btn { flex: none; }
+.field-help-current { padding: 10px 12px; border-radius: 8px; background: var(--primary-bg); }
+.drawer-body dt.current, .drawer-body dd.current { color: var(--text); font-weight: 600; }

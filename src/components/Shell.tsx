@@ -1,11 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Link, matchPath, useLocation } from 'react-router-dom';
 import { RoleSwitcher, ViewingBanner } from './RoleSwitcher';
 import { ValueListPicker } from './ValueListPicker';
 import { useStore } from '../data/store';
 import { MODULES } from '../modules';
 import { FloatingWindow, openInNewWindow } from './FloatingWindow';
-import { HELP } from './help';
+import { HELP, fieldHelpFor } from './help';
 import { Help, Menu, NewWindow, Print, SignOut, UserIcon, X } from './icons';
 import { Banner } from './ui';
 import { useEscapeToCancel } from './draft';
@@ -18,6 +18,7 @@ export const useToast = () => useContext(ShellContext).toast;
 export function Shell({ children, panel, helpKey, screen }: { children: ReactNode; panel?: ReactNode; helpKey: keyof typeof HELP; screen: string }) {
   const { db, user, signOut, mode, syncError, dismissSyncError, lastSaveMs } = useStore();
   const [help, setHelp] = useState(false);
+  const [field, setField] = useState<{ label: string; mandatory: boolean } | null>(null); // the field the cursor is in (GEN-11)
   const [toast, setToast] = useState<string | null>(null);
   const [menu, setMenu] = useState(false); // phones and tablets: the subsystem menu folds into the top bar
   const { pathname } = useLocation();
@@ -31,10 +32,37 @@ export function Shell({ children, panel, helpKey, screen }: { children: ReactNod
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Field-level help: follow the cursor into any labelled entry field; F1 opens this screen's help at that field.
+  useEffect(() => {
+    function onFocus(e: FocusEvent) {
+      const el = e.target as HTMLElement | null;
+      if (!el || !el.matches('input, select, textarea') || el.closest('.window')) return;
+      if ((el as HTMLInputElement).type === 'hidden') return;
+      const lab = (el.id && document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(el.id)}"]`)) || el.closest('label') || el.closest('.field')?.querySelector<HTMLElement>('.label');
+      const label = lab?.textContent?.replace(/\*/g, '').trim() || el.getAttribute('aria-label') || (el as HTMLInputElement).placeholder || '';
+      if (!label) { setField(null); return; }
+      setField({ label, mandatory: !!lab?.querySelector('.req') || (el as HTMLInputElement).required });
+    }
+    function onBlur(e: FocusEvent) {
+      const next = e.relatedTarget as HTMLElement | null;
+      if (!next || !next.matches('input, select, textarea')) setField(null);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'F1') { e.preventDefault(); setHelp(true); }
+    }
+    document.addEventListener('focusin', onFocus);
+    document.addEventListener('focusout', onBlur);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('focusin', onFocus); document.removeEventListener('focusout', onBlur); document.removeEventListener('keydown', onKey); };
+  }, []);
+  useEffect(() => { setField(null); }, [pathname]);
+
   const items = MODULES.filter((m) => user?.access.includes(m.code));
   // Built-in help, unless an administrator edited this screen's topic (older stored copies without an edit stamp are ignored).
   const edited = db.helpTopics?.[helpKey];
   const topic = edited?.editedAt ? edited : HELP[helpKey];
+  const fieldHelp = field && fieldHelpFor(topic, field.label, field.mandatory);
+  const helpFieldName = fieldHelp?.entry;
 
   return (
     <ShellContext.Provider value={{ toast: setToast }}>
@@ -67,6 +95,12 @@ export function Shell({ children, panel, helpKey, screen }: { children: ReactNod
             )}
             {children}
           </HeaderActionsContext.Provider>
+          {fieldHelp && !help && (
+            <div className="field-help no-print" role="status" aria-live="polite">
+              <span className="grow"><strong>{fieldHelp.name}</strong> · {fieldHelp.text}</span>
+              <button className="btn ghost sm" onMouseDown={(e) => e.preventDefault()} onClick={() => setHelp(true)}>More help (F1)</button>
+            </div>
+          )}
           <div className="foot"><span>{screen}</span><span>SignMeUp · CS 532 prototype{mode === 'shared' ? ` · shared database${lastSaveMs !== null ? ` · ${saveTimeLabel(lastSaveMs)}` : ''}` : mode === 'local' ? ' · local mode' : ''}</span></div>
         </div>
         {panel}
@@ -77,10 +111,11 @@ export function Shell({ children, panel, helpKey, screen }: { children: ReactNod
                 <h3 className="hide-small">Windows</h3>
                 <p className="show-small">On a phone, help opens as a sheet over the screen; close it with ✕ when you are done. Use Menu at the top to move between screens.</p>
                 <p className="hide-small">This help window stays open while you work: drag its title bar to move it and its lower-right corner to resize it. New window opens the current screen in a separate browser window, so you can keep several screens side by side; changes saved in one window appear in the others.</p>
+                {fieldHelp && <div className="field-help-current"><strong>{fieldHelp.name}</strong> — {fieldHelp.text}</div>}
                 <h3>Fields on this screen</h3>
-                <dl>{topic.fields.map(([f, d]) => <><dt key={`${f}-t`}>{f}</dt><dd key={`${f}-d`}>{d}</dd></>)}</dl>
+                <dl>{topic.fields.map(([f, d]) => <Fragment key={f}><dt className={f === helpFieldName ? 'current' : undefined}>{f}</dt><dd className={f === helpFieldName ? 'current' : undefined}>{d}</dd></Fragment>)}</dl>
                 <h3>Standard controls</h3>
-                <p>Help and Print are on every screen. You can cancel any action before you complete it: choose Cancel and restore, close the panel, or press Esc. Every entry you made during that action is put back to how it was before you started, and nothing is recorded. In fields with a list of values (job title, building, university, semester…), press F4 or Alt+↓ to pick from the list. Every completed action is labeled with your name, the date and the time.</p>
+                <p>Help and Print are on every screen. When the cursor is in a field, a bar at the bottom of the screen explains that field and whether it is mandatory; press F1 to open this help with the field highlighted. You can cancel any action before you complete it: choose Cancel and restore, close the panel, or press Esc. Every entry you made during that action is put back to how it was before you started, and nothing is recorded. In fields with a list of values (job title, building, university, semester…), press F4 or Alt+↓ to pick from the list. Every completed action is labeled with your name, the date and the time.</p>
                 {user?.access.includes('USERS') && <p className="no-print"><Link to={`/users?tab=help&screen=${helpKey}`} onClick={() => setHelp(false)}>Edit this help</Link> · administrators can change the text shown here.</p>}
               </div>
           </FloatingWindow>
