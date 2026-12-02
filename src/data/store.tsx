@@ -66,7 +66,7 @@ interface StoreApi {
   dismissSyncError(): void;
   signOut(): void;
   resetDemo(): void;
-  register(studentId: string, scheduleNo: string, type: RegistrationType): Result;
+  register(studentId: string, scheduleNo: string, type: RegistrationType, overrideReason?: string): Result;
   drop(studentId: string, scheduleNo: string): Result;
   requestWaiver(studentId: string, courseId: string, note: string): void;
   sendRequest(studentId: string, request: StudentRequest): { ok: true } | { ok: false; field: RequestField; reason: string; requirement: string };
@@ -326,15 +326,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       commit(() => { const seed = createSeed(); return keep ? { ...seed, users: [...seed.users, keep] } : seed; });
     },
 
-    register(studentId, scheduleNo, type) {
+    register(studentId, scheduleNo, type, overrideReason) {
       const student = db.students.find((s) => s.id === studentId);
       const offering = db.offerings.find((o) => o.scheduleNo === scheduleNo);
       if (!student || !offering) return { ok: false, issues: [{ code: 'level', reason: 'Course or student not found.', requirement: 'Choose a current offering.' }] };
       const staff = user?.role === 'registrar' || user?.role === 'admin'; // staff may still register a student after the deadline
-      const issues = [...(registrationClosed(db) && !staff ? [registrationClosedIssue(db)] : []), ...registrationIssues(db, student, offering)];
+      const override = staff && overrideReason?.trim() ? overrideReason.trim() : null; // the registrar may approve a student past a missing prerequisite, with a reason
+      const issues = [...(registrationClosed(db) && !staff ? [registrationClosedIssue(db)] : []), ...registrationIssues(db, student, offering)].filter((i) => !(override && i.code === 'prereq'));
       if (issues.length) return { ok: false, issues };
       const by = user?.name ?? `${student.firstName} ${student.lastName}`;
-      commit((d) => stamp({ ...d, registrations: [...d.registrations, { studentId, scheduleNo, type, registeredBy: by, registeredAt: nowIso() }] }, 'REG', `Registered ${offering.courseId} (${scheduleNo}) for ${student.firstName} ${student.lastName}`));
+      const at = nowIso();
+      const addNote = override && user?.access.includes('ER');
+      commit((d) => stamp({
+        ...d,
+        registrations: [...d.registrations, { studentId, scheduleNo, type, registeredBy: by, registeredAt: at }],
+        students: addNote ? d.students.map((s) => (s.id === studentId ? { ...s, notes: [...s.notes, { at, byEmployeeId: user!.id, category: 'advising' as const, text: `Prerequisite override approved for ${offering.courseId} (${scheduleNo}). ${override}` }] } : s)) : d.students,
+      }, 'REG', `Registered ${offering.courseId} (${scheduleNo}) for ${student.firstName} ${student.lastName}${override ? ` · prerequisite override: ${override}` : ''}`));
       return { ok: true };
     },
 

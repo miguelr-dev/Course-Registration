@@ -14,7 +14,7 @@ export const HELP: Record<string, HelpTopic> = {
   },
   search: {
     title: 'Course search & registration', summary: 'Search current offerings by course ID or title, filtered by department and term. Use * for any run of characters and ? for one character. Expand a row for the description and your prerequisite status; select a row to confirm registration in the side panel.',
-    fields: [['Course ID or title', 'Optional. Wildcards allowed, e.g. CS 3*.'], ['Department', 'Optional. Limits results to one department.'], ['Seats available only', 'Optional. Hides full sections.'], ['Registration type', 'Mandatory on confirm: letter grade, credit/no credit, or audit.']],
+    fields: [['Course ID or title', 'Optional. Wildcards allowed, e.g. CS 3*.'], ['Department', 'Optional. Limits results to one department.'], ['Seats available only', 'Optional. Hides full sections.'], ['Registration type', 'Mandatory on confirm: letter grade, credit/no credit, or audit.'], ['Register for student', 'Registrar and administrators only. Choose the student to register; staff can register students after the deadline.'], ['Approve prerequisite override', 'Registrar and administrators only. Mandatory to register a student who is missing a prerequisite. The reason is recorded in the transaction log and the student\u2019s notes; every other rule still applies.']],
   },
   record: {
     title: 'Electronic student record', summary: 'General student information, courses completed here and elsewhere, current enrollment, GPA, and notes. Notes are append-only: each entry is stamped with the date, time and employee ID of its author and can never be deleted.',

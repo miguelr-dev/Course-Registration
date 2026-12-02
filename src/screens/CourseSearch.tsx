@@ -35,6 +35,7 @@ export default function CourseSearch() {
   const [selected, setSelected] = useState<string | null>(null);
   const [type, setType] = useState<RegistrationType>('letter');
   const [note, setNote] = useState('');
+  const [overrideReason, setOverrideReason] = useState(''); // registrar approval past a missing prerequisite
 
   const results = useMemo(() => db.offerings.filter((o) => {
     if (o.term !== db.term) return false;
@@ -51,13 +52,15 @@ export default function CourseSearch() {
   const selCourse = sel && courseOf(db, sel.courseId);
   const closed = registrationClosed(db) && !staff; // after the deadline only staff can register
   const issues = sel && student ? [...(closed ? [registrationClosedIssue(db)] : []), ...registrationIssues(db, student, sel)] : [];
+  const canOverride = staff && issues.some((i) => i.code === 'prereq');
+  const blocking = issues.filter((i) => !(canOverride && overrideReason.trim() && i.code === 'prereq'));
   const lastReg = [...db.transactions].reverse().find((t) => t.subsystem === 'REG' && t.by === user?.name);
 
-  function cancel() { setSelected(null); setType('letter'); setNote(''); }
+  function cancel() { setSelected(null); setType('letter'); setNote(''); setOverrideReason(''); }
   useEscapeToCancel(selected !== null, cancel);
   function confirm() {
     if (!sel || !student) return;
-    const r = register(student.id, sel.scheduleNo, type);
+    const r = register(student.id, sel.scheduleNo, type, canOverride ? overrideReason : undefined);
     if (r.ok) { toast(`Registered ${staff ? `${fullName(student)} for ` : ''}${sel.courseId} · recorded under ${user!.name}`); cancel(); }
   }
   function waiver() {
@@ -76,6 +79,13 @@ export default function CourseSearch() {
           <div className="detail" style={{ fontSize: 13, marginTop: 4 }}>Schedule {sel.scheduleNo} · {selCourse.units} units · {sel.days} {formatTimeRange(sel.start, sel.end)} · {sel.location} · {instructorName(db, sel)}</div>
         </div>
         {issues.map((i) => <Banner key={i.code + i.reason} kind="error"><strong>{i.reason}</strong> {i.requirement}</Banner>)}
+        {canOverride && (
+          <div className="field">
+            <label className="label" htmlFor="override">Approve prerequisite override <span className="req">*</span></label>
+            <textarea id="override" className="input" value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} placeholder="Reason, e.g. Instructor consent; equivalent course at another school" />
+            <span className="help">Registrar and administrators only. The reason is recorded in the transaction log and in the student's notes. Every other rule still applies.</span>
+          </div>
+        )}
         {issues.length === 0 && <Banner kind="success">All checks pass. Registering adds this course under your name with today's date and time.</Banner>}
         <div className="field">
           <label className="label" htmlFor="rtype">Registration type <span className="req">*</span></label>
@@ -96,7 +106,7 @@ export default function CourseSearch() {
         )}
       </div>
       <div className="panel-foot">
-        <button className="btn lg" disabled={issues.length > 0} onClick={confirm}>Register</button>
+        <button className="btn lg" disabled={blocking.length > 0} onClick={confirm}>{blocking.length === 0 && issues.length > 0 ? 'Approve and register' : 'Register'}</button>
         {!staff && issues.some((i) => i.code === 'prereq') && <button className="btn secondary lg" onClick={waiver}>Request advisor waiver</button>}
         <button className="btn ghost" onClick={cancel}>Cancel and restore</button>
         {lastReg && <Stamp bare action={`Last transaction: ${lastReg.text}`} by={lastReg.by} at={lastReg.at} />}
@@ -167,7 +177,7 @@ export default function CourseSearch() {
                   <span className="num">{c.units}<span className="show-small"> units</span></span>
                   <div><div>{o.days} {formatTimeRange(o.start, o.end)}</div><div className="detail">{o.location}</div></div>
                   <SeatsChip open={seatsOpen(db, o)} capacity={o.capacity} />
-                  <PrereqChip met={pre.met} short />
+                  {student ? <PrereqChip met={pre.met} short /> : <span className="sub">{c.prereqs.length ? c.prereqs.join(', ') : 'None'}</span>}
                 </div>
                 {isOpen && (
                   <div className="expand">
@@ -180,7 +190,7 @@ export default function CourseSearch() {
                         const inProg = pre.inProgress.includes(p);
                         return (
                           <div key={p} className="cluster" style={{ fontSize: 13, gap: 10 }}>
-                            {done ? <Chip kind="ok"><Check />Completed</Chip> : inProg ? <Chip kind="warn">In progress</Chip> : <Chip kind="drop"><X />Missing</Chip>}
+                            {!student ? null : done ? <Chip kind="ok"><Check />Completed</Chip> : inProg ? <Chip kind="warn">In progress</Chip> : <Chip kind="drop"><X />Missing</Chip>}
                             <span>{p} {courseOf(db, p)?.title}{done ? ` · ${done.term} · ${done.grade}` : ''}</span>
                           </div>
                         );
