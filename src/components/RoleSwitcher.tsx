@@ -78,15 +78,3 @@ export function RoleSwitcher() {
   );
 }
 
-/** Shown on every screen while an administrator is viewing as another role. */
-export function ViewingBanner() {
-  const { db, realUser, viewAs, setViewAs } = useStore();
-  const nav = useNavigate();
-  if (!viewAs || !realUser) return null;
-  return (
-    <div className="viewing-bar no-print" role="status">
-      <span className="grow"><strong>Viewing as {describeView(db, viewAs)}.</strong> Changes are saved under your name.</span>
-      <button className="btn secondary sm" onClick={() => { setViewAs(null); nav('/'); }}>Return to my account</button>
-    </div>
-  );
-}

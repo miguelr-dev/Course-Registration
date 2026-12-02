@@ -1,6 +1,6 @@
 import { createContext, Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Link, matchPath, useLocation } from 'react-router-dom';
-import { RoleSwitcher, ViewingBanner } from './RoleSwitcher';
+import { RoleSwitcher } from './RoleSwitcher';
 import { ValueListPicker } from './ValueListPicker';
 import { useStore } from '../data/store';
 import { MODULES } from '../modules';
@@ -86,7 +86,6 @@ export function Shell({ children, panel, helpKey, screen }: { children: ReactNod
         </nav>
         <div className={`main${panel ? ' narrow' : ''}`}>
           <HeaderActionsContext.Provider value={{ openHelp: () => setHelp(true) }}>
-            <ViewingBanner />
             {syncError && (
               <div className="no-print" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
                 <div className="grow"><Banner kind={mode === 'local' ? 'warn' : 'error'}>{syncError}</Banner></div>
