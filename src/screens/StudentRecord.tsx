@@ -40,6 +40,8 @@ export default function StudentRecord() {
   const [history, setHistory] = useState<{ kind: HistoryKind; entry: CompletedCourse | TransferCourse; originalKey: string | null } | null>(null);
   const [requesting, setRequesting] = useState(false);
 
+  // Picking a name from the list (or typing an exact name or ID) switches students at once; Enter takes the first match.
+  const exactStudent = (v: string) => { const t = v.trim().toLowerCase(); return t ? db.students.find((s) => s.id === t || `${s.firstName} ${s.lastName}`.toLowerCase() === t || fullName(s).toLowerCase() === t) : undefined; };
   const matches = useMemo(() => db.students.filter((s) => wildcardMatch(query, fullName(s)) || wildcardMatch(query, `${s.firstName} ${s.lastName}`) || wildcardMatch(query, s.lastName) || wildcardMatch(query, s.id)), [db.students, query]);
 
   if (!student) return <Shell helpKey="record" screen="ER · Electronic student record"><PageHeader title="Student record" /><Empty>No student selected.</Empty></Shell>;
@@ -92,7 +94,7 @@ export default function StudentRecord() {
         meta={<><span>ID {student.id}</span><Dot /><span title={graduateStatus(student)}>{classLevel(student)}</span><Dot /><span>{major?.title}{minor ? ` · Minor: ${minor.title.replace(' minor', '')}` : ''}</span><Dot /><span>Born {formatDate(student.dateOfBirth)}</span><Dot /><span>{student.phone}</span><Dot /><span>{student.address}</span></>}
       >
         {!isStudent && (
-          <div className="input-wrap no-print" style={{ width: 240 }}><Search /><input className="input" placeholder="Find student (Okafor-*)" value={query} onChange={(e) => setQuery(e.target.value)} list="students" onBlur={() => { const m = db.students.find((s) => s.id === query.trim() || `${s.firstName} ${s.lastName}` === query.trim()); if (m) setPickedId(m.id); }} />
+          <div className="input-wrap no-print" style={{ width: 240 }}><Search /><input className="input" placeholder="Find student (Okafor-*)" value={query} aria-label="Find student" onChange={(e) => { setQuery(e.target.value); const m = exactStudent(e.target.value); if (m) setPickedId(m.id); }} list="students" onKeyDown={(e) => { if (e.key === 'Enter') { const m = exactStudent(query) ?? matches[0]; if (m) { setPickedId(m.id); setQuery(`${m.firstName} ${m.lastName}`); } } }} onBlur={() => { const m = exactStudent(query); if (m) setPickedId(m.id); }} />
             <datalist id="students">{matches.map((s) => <option key={s.id} value={`${s.firstName} ${s.lastName}`}>{s.id}</option>)}</datalist>
           </div>
         )}
