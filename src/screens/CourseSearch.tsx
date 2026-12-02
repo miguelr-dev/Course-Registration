@@ -4,7 +4,7 @@ import type { Offering, RegistrationType } from '../data/types';
 import { Shell, PageHeader, Dot, useToast } from '../components/Shell';
 import { Banner, Chip, Empty, PrereqChip, SeatsChip, Stamp } from '../components/ui';
 import { Check, ChevronDown, ChevronUp, Search, X } from '../components/icons';
-import { conflicts, courseOf, currentRegistrations, prereqStatus, registrationIssues, seatsOpen, unitsRegistered } from '../lib/rules';
+import { OVERRIDABLE, conflicts, courseOf, currentRegistrations, prereqStatus, registrationIssues, seatsOpen, unitsRegistered } from '../lib/rules';
 import { formatDate, formatTimeRange, shortName } from '../lib/format';
 import { wildcardMatch } from '../lib/wildcard';
 import { useEscapeToCancel } from '../components/draft';
@@ -52,8 +52,8 @@ export default function CourseSearch() {
   const selCourse = sel && courseOf(db, sel.courseId);
   const closed = registrationClosed(db) && !staff; // after the deadline only staff can register
   const issues = sel && student ? [...(closed ? [registrationClosedIssue(db)] : []), ...registrationIssues(db, student, sel)] : [];
-  const canOverride = staff && issues.some((i) => i.code === 'prereq');
-  const blocking = issues.filter((i) => !(canOverride && overrideReason.trim() && i.code === 'prereq'));
+  const canOverride = staff && issues.some((i) => OVERRIDABLE.has(i.code));
+  const blocking = issues.filter((i) => !(canOverride && overrideReason.trim() && OVERRIDABLE.has(i.code)));
   const lastReg = [...db.transactions].reverse().find((t) => t.subsystem === 'REG' && t.by === user?.name);
 
   function cancel() { setSelected(null); setType('letter'); setNote(''); setOverrideReason(''); }
@@ -81,9 +81,9 @@ export default function CourseSearch() {
         {issues.map((i) => <Banner key={i.code + i.reason} kind="error"><strong>{i.reason}</strong> {i.requirement}</Banner>)}
         {canOverride && (
           <div className="field">
-            <label className="label" htmlFor="override">Approve prerequisite override <span className="req">*</span></label>
+            <label className="label" htmlFor="override">Approve override <span className="req">*</span></label>
             <textarea id="override" className="input" value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} placeholder="Reason, e.g. Instructor consent; equivalent course at another school" />
-            <span className="help">Registrar and administrators only. The reason is recorded in the transaction log and in the student's notes. Every other rule still applies.</span>
+            <span className="help">Registrar and administrators only. Approves a missing prerequisite or the declared-major restriction. The reason is recorded in the transaction log and the student's notes; seats, schedule conflicts and the unit limit still apply.</span>
           </div>
         )}
         {issues.length === 0 && <Banner kind="success">All checks pass. Registering adds this course under your name with today's date and time.</Banner>}

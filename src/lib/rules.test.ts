@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSeed } from '../data/seed';
-import { conflicts, eligibleMajorOfferings, gpa, gradeStats, registrationIssues, seatsOpen, unitsRegistered } from './rules';
+import { OVERRIDABLE, conflicts, eligibleMajorOfferings, gpa, gradeStats, registrationIssues, seatsOpen, unitsRegistered } from './rules';
 
 const db = createSeed();
 const maria = db.students.find((s) => s.id === '20231847')!;
@@ -55,5 +55,18 @@ describe('records and statistics', () => {
     expect(s.passing).toBe(2);
     expect(s.average).toBe(2);
     expect(s.distribution).toEqual({ A: 1, B: 0, C: 0, D: 0, F: 1 });
+  });
+});
+
+describe('registrar override', () => {
+  it('covers only the missing prerequisite and the declared-major restriction', () => {
+    const db = createSeed();
+    const tomas = db.students.find((s) => s.id === '20230419')!; // undeclared, CS 310 in progress
+    const cs320 = db.offerings.find((o) => o.scheduleNo === '12044')!;
+    const codes = registrationIssues(db, tomas, cs320).map((i) => i.code);
+    expect(codes).toEqual(expect.arrayContaining(['prereq', 'program']));
+    expect(codes.every((c) => OVERRIDABLE.has(c))).toBe(true);
+    expect(OVERRIDABLE.has('seats')).toBe(false);
+    expect(OVERRIDABLE.has('conflict')).toBe(false);
   });
 });

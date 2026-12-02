@@ -11,7 +11,7 @@ import { REQUEST_KINDS, requestIssue, requestNoteText, requestRecipients, type R
 import { applyMajorSave, type MajorIssue } from '../lib/majors';
 import { applyFacultySave, type FacultyEntry, type FacultyIssue } from '../lib/faculty';
 import { nowIso } from '../lib/format';
-import { registrationIssues, type EligibilityIssue } from '../lib/rules';
+import { OVERRIDABLE, registrationIssues, type EligibilityIssue } from '../lib/rules';
 import { adminEmails, isAllowedEmail, provisionUser } from '../lib/auth';
 import { changedFields, keyInfoBlock, LABELS, normalizeStudentInfo, selfEditableFields, studentInfoIssue, type StudentInfo } from '../lib/student';
 import { applyHistorySave, type HistoryIssue, type HistoryKind } from '../lib/courseHistory';
@@ -331,8 +331,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const offering = db.offerings.find((o) => o.scheduleNo === scheduleNo);
       if (!student || !offering) return { ok: false, issues: [{ code: 'level', reason: 'Course or student not found.', requirement: 'Choose a current offering.' }] };
       const staff = user?.role === 'registrar' || user?.role === 'admin'; // staff may still register a student after the deadline
-      const override = staff && overrideReason?.trim() ? overrideReason.trim() : null; // the registrar may approve a student past a missing prerequisite, with a reason
-      const issues = [...(registrationClosed(db) && !staff ? [registrationClosedIssue(db)] : []), ...registrationIssues(db, student, offering)].filter((i) => !(override && i.code === 'prereq'));
+      const override = staff && overrideReason?.trim() ? overrideReason.trim() : null; // the registrar may approve a student past a missing prerequisite or major restriction, with a reason
+      const issues = [...(registrationClosed(db) && !staff ? [registrationClosedIssue(db)] : []), ...registrationIssues(db, student, offering)].filter((i) => !(override && OVERRIDABLE.has(i.code)));
       if (issues.length) return { ok: false, issues };
       const by = user?.name ?? `${student.firstName} ${student.lastName}`;
       const at = nowIso();
@@ -340,8 +340,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       commit((d) => stamp({
         ...d,
         registrations: [...d.registrations, { studentId, scheduleNo, type, registeredBy: by, registeredAt: at }],
-        students: addNote ? d.students.map((s) => (s.id === studentId ? { ...s, notes: [...s.notes, { at, byEmployeeId: user!.id, category: 'advising' as const, text: `Prerequisite override approved for ${offering.courseId} (${scheduleNo}). ${override}` }] } : s)) : d.students,
-      }, 'REG', `Registered ${offering.courseId} (${scheduleNo}) for ${student.firstName} ${student.lastName}${override ? ` · prerequisite override: ${override}` : ''}`));
+        students: addNote ? d.students.map((s) => (s.id === studentId ? { ...s, notes: [...s.notes, { at, byEmployeeId: user!.id, category: 'advising' as const, text: `Registrar override approved for ${offering.courseId} (${scheduleNo}). ${override}` }] } : s)) : d.students,
+      }, 'REG', `Registered ${offering.courseId} (${scheduleNo}) for ${student.firstName} ${student.lastName}${override ? ` · registrar override: ${override}` : ''}`));
       return { ok: true };
     },
 

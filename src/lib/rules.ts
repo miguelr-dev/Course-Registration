@@ -85,7 +85,7 @@ export function conflicts(a: Offering, b: Offering): boolean {
 }
 
 export interface EligibilityIssue {
-  code: 'prereq' | 'seats' | 'conflict' | 'units' | 'duplicate' | 'level' | 'graduate' | 'waiver' | 'record' | 'closed';
+  code: 'prereq' | 'program' | 'seats' | 'conflict' | 'units' | 'duplicate' | 'level' | 'graduate' | 'waiver' | 'record' | 'closed';
   /** Reason the registration is rejected. */
   reason: string;
   /** Minimum requirement for the entry to be accepted. */
@@ -104,6 +104,9 @@ export function prereqStatus(db: Db, student: Student, course: Course): { met: b
  * Every rule that can reject a registration, with the message pair the
  * requirements ask for: (1) the reason and (2) the minimum requirement.
  */
+/** Rules the registrar may approve past with a recorded reason: a missing prerequisite and the declared-major restriction. */
+export const OVERRIDABLE: ReadonlySet<EligibilityIssue['code']> = new Set(['prereq', 'program']);
+
 export function registrationIssues(db: Db, student: Student, offering: Offering): EligibilityIssue[] {
   const course = courseOf(db, offering.courseId);
   if (!course) return [{ code: 'level', reason: 'Course not found in the catalog.', requirement: 'Choose a course from the current offerings.' }];
@@ -135,7 +138,7 @@ export function registrationIssues(db: Db, student: Student, offering: Offering)
     const declared = [major, minor].some((m) => m && (m.requiredCourses.includes(course.id) || m.electives.includes(course.id)) );
     const requiredBySomeMajor = db.majors.some((m) => m.requiredCourses.includes(course.id) || m.electives.includes(course.id));
     if (requiredBySomeMajor && !declared) {
-      issues.push({ code: 'level', reason: `${course.id} is an upper-division course reserved for declared majors and minors in its program.`, requirement: 'Declare the major or minor, or choose a course open to your program.' });
+      issues.push({ code: 'program', reason: `${course.id} is an upper-division course reserved for declared majors and minors in its program.`, requirement: 'Declare the major or minor, or choose a course open to your program.' });
     }
   }
 
