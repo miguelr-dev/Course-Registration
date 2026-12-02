@@ -61,7 +61,7 @@ describe('records and statistics', () => {
 describe('registrar override', () => {
   it('covers only the missing prerequisite and the declared-major restriction', () => {
     const db = createSeed();
-    const tomas = db.students.find((s) => s.id === '20230419')!; // undeclared, CS 310 in progress
+    const tomas = { ...db.students.find((s) => s.id === '20230419')!, majorId: 'UNDECLARED', minorId: undefined }; // as on the live site: undeclared, CS 310 in progress
     const cs320 = db.offerings.find((o) => o.scheduleNo === '12044')!;
     const codes = registrationIssues(db, tomas, cs320).map((i) => i.code);
     expect(codes).toEqual(expect.arrayContaining(['prereq', 'program']));
