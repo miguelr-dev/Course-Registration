@@ -308,6 +308,8 @@ body.report-open { overflow: hidden; }
 @media (max-width: 1440px) {
   .grid-2.stack-early { grid-template-columns: 1fr !important; }
 }
+/* A side panel takes 340px from the page, so two-column layouts stack while one is open */
+.main.narrow .grid-2 { grid-template-columns: 1fr !important; }
 
 /* Phone and tablet layouts. Screens set their column templates inline for desktop; these rules
    override them by class so every screen adapts without its own breakpoints. */

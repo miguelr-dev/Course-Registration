@@ -70,7 +70,7 @@ export default function Dashboard() {
         { done: regs.length > 0, title: `Register for ${db.term}`, detail: regs.length ? `${regs.length} ${regs.length === 1 ? 'course' : 'courses'}, ${units} units.` : closed ? `Registration closed on ${formatDate(db.registrationCloses)}; ask the registrar.` : `Open until ${formatDate(db.registrationCloses)}. Search courses or register below.`, to: '/search', action: 'Search courses' },
       ]} />}
 
-      <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '4fr 8fr', gap: 24, alignItems: 'start' }}>
+      <div className="grid-2 stack-early" style={{ display: 'grid', gridTemplateColumns: '4fr 8fr', gap: 24, alignItems: 'start' }}>
         <div className="card">
           <div className="card-head"><h2>My schedule</h2><span className="sub">{regs.length} {regs.length === 1 ? 'course' : 'courses'} · {units} of {maxUnits(db)} units</span></div>
           <div className="rows">
@@ -106,7 +106,7 @@ export default function Dashboard() {
               const c = courseOf(db, o.courseId)!;
               const inst = db.faculty.find((f) => f.id === o.instructorId);
               return (
-                <div key={o.scheduleNo} className="row" style={{ gridTemplateColumns: '84px 1fr 104px 112px 84px' }}>
+                <div key={o.scheduleNo} className="row" style={{ gridTemplateColumns: '84px minmax(0, 1fr) 124px 136px 96px' }}>
                   <div><div className="cid">{c.id}</div><div className="detail">{o.scheduleNo}</div></div>
                   <div><div className="title">{c.title}</div><div className="detail">{o.days} {formatTimeRange(o.start, o.end)} · {o.location} · {inst ? shortName(inst.name) : '—'} · {c.units} units</div></div>
                   <PrereqChip met />
