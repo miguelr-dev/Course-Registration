@@ -116,7 +116,7 @@ export default function StudentRecord() {
         <Tile big={g === null ? '—' : g.toFixed(2)} label="Overall GPA · this university" />
         <Tile big={unitsHere + unitsTransfer} label={`Units completed · ${unitsHere} here, ${unitsTransfer} transfer`} />
         <Tile big={unitsRegistered(db, student.id)} label={`Units in progress · ${db.term}`} />
-        <Tile big={student.standing.split(' · ')[0]} label={student.standing.split(' · ')[1] ?? ' '} />
+        <Tile big={student.standing.split(' · ')[0]} label={['Academic standing', ...student.standing.split(' · ').slice(1)].join(' · ')} />
       </div>
 
       <div className="grid-2 stack-early" style={{ display: 'grid', gridTemplateColumns: '7fr 5fr', gap: 24, alignItems: 'start' }}>
