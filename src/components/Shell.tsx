@@ -68,7 +68,7 @@ export function Shell({ children, panel, helpKey, screen }: { children: ReactNod
     <ShellContext.Provider value={{ toast: setToast }}>
       <div className="shell">
         <nav className={`nav${menu ? ' open' : ''}`} aria-label="Subsystems">
-          <Link to="/" className="wordmark">SignMeUp<small>Course registration</small></Link>
+          <Link to="/" className="wordmark">SignMeUp<small>Campus portal</small></Link>
           <button className="btn secondary sm nav-toggle" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="nav-menu">{menu ? <X /> : <Menu />}{menu ? 'Close' : 'Menu'}</button>
           <div className="nav-list" id="nav-menu">
             {items.map((m) => (

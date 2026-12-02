@@ -33,7 +33,7 @@ export function AuthFrame({ children, below }: { children: ReactNode; below?: Re
   return (
     <div className="login">
       <aside className="login-brand" aria-hidden="true">
-        <div className="login-wordmark">SignMeUp<small>Course registration</small></div>
+        <div className="login-wordmark">SignMeUp<small>Campus portal</small></div>
         <div className="login-pitch">
           <h2>Registration, records and grades in one place.</h2>
           <ul>
@@ -42,7 +42,7 @@ export function AuthFrame({ children, below }: { children: ReactNode; below?: Re
             <li>Advisors, faculty and the registrar work from the same data</li>
           </ul>
         </div>
-        <div className="login-foot">CS 532 · Course registration prototype</div>
+        <div className="login-foot">CS 532 · SignMeUp campus portal</div>
       </aside>
       <main className="login-main">
         <div className="stack login-panel">
